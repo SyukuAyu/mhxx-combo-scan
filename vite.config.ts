@@ -56,8 +56,12 @@ function contentSecurityPolicy(): Plugin {
 
 export default defineConfig(({ mode }) => ({
   // GitHub Pages はリポジトリ名のサブパスで配信される。開発サーバーは / のままに
-  // したいので分ける。preview は本番ビルドを配信するのでサブパスになる
-  base: mode === "production" ? "/mhxx-combo-scan/" : "/",
+  // したいので分ける。preview は本番ビルドを配信するのでサブパスになる。
+  // GitHub Actions ではリポジトリ名から取る (名前を変えたフォークでも動くように)
+  base:
+    mode === "production"
+      ? `/${process.env.GITHUB_REPOSITORY?.split("/")[1] ?? "mhxx-combo-scan"}/`
+      : "/",
   plugins: [react(), tailwindcss(), contentSecurityPolicy()],
   define: {
     __APP_VERSION__: JSON.stringify(version),

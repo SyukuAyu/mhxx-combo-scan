@@ -2,6 +2,7 @@ import { AlertCircle, AlertTriangle, Info } from "lucide-react";
 import { cn } from "cn";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SendToNavi } from "@/components/SendToNavi";
 import { formatFrame, type SearchOutcome } from "@/lib/search";
 
 /** 符号を必ず付ける。ずれは負にもなる */
@@ -43,6 +44,10 @@ export function FrameResult({ outcome }: Props) {
           {/* 区切り記号は入れない */}
           <p className="font-mono text-3xl tabular-nums select-all">{frame}</p>
           <p className="text-sm text-muted-foreground">ゲーム開始から {formatFrame(frame)} 相当</p>
+          {/* 護石スナイプナビの調合タイマーに入れる (一意に決まったときは大きく) */}
+          <div className="pt-2">
+            <SendToNavi frame={frame} primary={outcome.totalHits === 1} />
+          </div>
         </li>
       ))}
     </ul>
@@ -106,6 +111,10 @@ export function FrameResult({ outcome }: Props) {
                 <p className="text-sm text-muted-foreground">
                   ゲーム開始から {formatFrame(outcome.diagnosis.frame)} 相当
                 </p>
+                {/* 護石スナイプナビの調合タイマーに入れる。補正の要らない (先頭の 1 回を外しただけの) ときは大きく */}
+                <div className="pt-2">
+                  <SendToNavi frame={outcome.diagnosis.frame} primary={outcome.diagnosis.leadingSkipped} />
+                </div>
               </div>
 
               {outcome.diagnosis.drifts.length > 0 && (
@@ -126,6 +135,13 @@ export function FrameResult({ outcome }: Props) {
                         </>
                       )}
                     </p>
+                  )}
+                  {/* ずれを足した値のほうを、護石スナイプナビに入れることもできる (<p> の中には置けないので外に) */}
+                  {!manyDrifts && outcome.diagnosis.totalDrift !== 0 && (
+                    <SendToNavi
+                      frame={outcome.diagnosis.frame + outcome.diagnosis.totalDrift}
+                      label="ずれを足した値をスナイプナビに入れる"
+                    />
                   )}
                   <ul className="list-inside list-disc text-muted-foreground">
                     {outcome.diagnosis.drifts.map((d) => (
